@@ -81,7 +81,7 @@ def main():
                           "image_label": int(label_values[i]), "image_score": float(score_values[i]),
                           "image_threshold": threshold, "predicted_label": int(score_values[i] >= threshold)}
                 image_rows.append(record)
-                records.append((i, record))
+                records.append((len(labels) - 1, record))
         labels_np = np.asarray(labels)
         masks_np, maps_np = np.asarray(masks), np.asarray(maps)
         metric = evaluate(labels_np, np.asarray(image_scores), masks_np, maps_np)
@@ -109,7 +109,10 @@ def main():
                 for ax in axes: ax.axis("off")
                 fig.suptitle(f'{category} / {record["defect_type"]} / score={record["image_score"]:.4f}')
                 fig.tight_layout()
-                fig.savefig(viz_root / f'{category}_{Path(record["relative_path"]).stem}.png', dpi=130)
+                fig.savefig(
+                    viz_root / f'{category}_{record["defect_type"]}_{Path(record["relative_path"]).stem}.png',
+                    dpi=130,
+                )
                 plt.close(fig)
         print(f"{category}: image AUROC={metric['image_auroc']:.4f}; pixel AUROC={metric['pixel_auroc']:.4f}; AUPRO={metric['aupro']:.4f}; {metric_rows[-1]['inference_ms']:.2f} ms/image")
     results_dir.mkdir(parents=True, exist_ok=True)

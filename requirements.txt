@@ -1,8 +1,8 @@
-# Versions will be pinned after the first reproducible PatchCore run.
+# For the exact verified environment use requirements-verified.txt.
 torch
 torchvision
 opencv-python
-numpy
+numpy>=2.0
 pandas
 matplotlib
 scikit-learn

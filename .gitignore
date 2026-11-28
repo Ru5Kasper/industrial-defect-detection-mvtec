@@ -4,6 +4,7 @@ artifacts/
 checkpoints/
 work/
 results/figures/
+results/integration/padim/figures/
 *.pt
 *.pth
 *.ckpt

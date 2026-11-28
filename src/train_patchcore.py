@@ -33,7 +33,7 @@ def main():
     out = Path(tc.get("artifacts_dir", "artifacts/patchcore"))
     out.mkdir(parents=True, exist_ok=True)
     packages = {}
-    for package in ("torch", "torchvision", "numpy", "Pillow", "PyYAML", "scikit-learn", "opencv-python-headless", "matplotlib"):
+    for package in ("torch", "torchvision", "numpy", "Pillow", "PyYAML", "scikit-learn", "opencv-python", "opencv-python-headless", "matplotlib"):
         try:
             packages[package] = version(package)
         except PackageNotFoundError:

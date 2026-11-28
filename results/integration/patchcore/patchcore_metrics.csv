@@ -1,0 +1,4 @@
+category,model,image_auroc,pixel_auroc,aupro,inference_ms,config
+bottle,patchcore,1.0,0.9773934067743938,0.9293790966553022,35.048357831526,configs/integration_patchcore.yaml
+cable,patchcore,0.9196026986506747,0.9138276387689452,0.7890011009385696,31.768025333003607,configs/integration_patchcore.yaml
+carpet,patchcore,0.9723113964686999,0.9827267440196013,0.9268304903390661,38.96736837605126,configs/integration_patchcore.yaml

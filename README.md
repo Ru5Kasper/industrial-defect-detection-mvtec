@@ -1,89 +1,74 @@
-# Industrial Defect Detection with MVTec AD
+# Поиск промышленных дефектов на MVTec AD
 
-Учебный проект по поиску и локализации промышленных дефектов на датасете [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad).
+Командный проект по обнаружению и локализации аномалий. Обе модели обучаются только на исправных объектах: PaDiM описывает распределения признаков, PatchCore строит банк нормальных патчей.
 
-## Цель
+## Команда и материалы
 
-Обучить алгоритм только на изображениях исправных объектов, затем определять наличие дефекта на новом изображении и показывать его расположение тепловой картой и бинарной маской.
-
-Основной метод — PatchCore. В качестве воспроизводимого baseline планируется PaDiM. Оценка проводится на стандартном тестовом разбиении MVTec AD.
-
-## Команда
-
-| Участник | Зона ответственности |
+| Участник | Выполненная часть |
 | --- | --- |
-| Даудов | Анализ и загрузка данных, EDA, статистика и визуализации |
-| Сазанович | PatchCore, обучение, инференс, метрики и карты аномалий |
-| Башмаков | PaDiM-baseline, анализ ошибок, интеграция, документация и отчёт |
+| Даудов Даниил | EDA всех 15 категорий, качество данных, статистика и галереи |
+| Сазанович | PatchCore, обучение, инференс, сохранение моделей и пилот |
+| Башмаков Артём | PaDiM, интеграция, общий оценщик, проверки и отчёт |
 
-## Датасет
+- [Общий отчёт](reports/final_report.md) и [Word-версия](reports/final_report.docx).
+- [Проверки объединённого проекта](reports/integration_verification.md).
+- [Сводные результаты общего оценщика](results/integration/comparison.csv).
+- Исторические пилоты: [PaDiM](reports/padim_pilot.md), [PatchCore](reports/patchcore_pilot.md).
+- [Описание датасета](reports/dataset_analysis.md), [инструкция EDA](docs/daudov_run.md).
 
-MVTec AD содержит более 5 000 изображений в 15 категориях объектов и текстур. Для каждой категории используются:
+## Установка
 
-- `train/good` — исправные изображения, единственный источник данных для обучения;
-- `test/good` и `test/<defect_type>` — нормальные и дефектные тестовые изображения;
-- `ground_truth/<defect_type>` — попиксельные маски дефектов для оценки локализации.
+Проверено на Windows x64, Python 3.13.7, CPU. Для зафиксированного окружения:
 
-Датасет не хранится в репозитории. Скачайте его с [официальной страницы MVTec](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) и распакуйте в `data/mvtec_ad/`.
-
-## Быстрый старт
-
-```bash
-git clone <REPOSITORY_URL>
+```powershell
+git clone https://github.com/Ru5Kasper/industrial-defect-detection-mvtec.git
 cd industrial-defect-detection-mvtec
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-verified.txt
+python -m pip check
 ```
 
-Пилотные эксперименты запускаются на категориях `bottle`, `cable` и `carpet`.
+В Linux/macOS активируйте окружение командой `source .venv/bin/activate`.
+`requirements.txt` и `requirements-patchcore.txt` содержат незакреплённые зависимости; подтверждённый запуск относится к `requirements-verified.txt`. Для GPU нужна подходящая сборка PyTorch; CPU-путь полностью поддерживается.
 
-```bash
-# Обучение: используются только data/mvtec_ad/<category>/train/good
-python -m src.train_padim --config configs/padim.yaml --data-root "C:\\path\\to\\mvtec_ad"
+## Данные
 
-# Оценка на штатном test и сохранение heatmap, масок и метрик
-python -m src.evaluate_padim --config configs/padim.yaml --data-root "C:\\path\\to\\mvtec_ad"
+Скачайте [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) и распакуйте так, чтобы корень содержал `bottle`, `cable`, `carpet` и остальные категории. Структура: `category/train/good`, `category/test/good`, `category/test/<defect>`, `category/ground_truth/<defect>/*_mask.png`.
+
+Локальный путь передаётся через `--data-root`. Датасет распространяется по CC BY-NC-SA 4.0 и не загружается в Git. Обучающие CLI не используют test и ground_truth при построении модели.
+
+## Проверка и запуск
+
+```powershell
+python -m unittest discover -s tests -v
+python -m compileall -q src scripts tests
+python scripts/analyze_dataset.py --data-root "<путь к MVTec AD>"
+python -m src.train_padim --data-root "<путь к MVTec AD>" --device cpu
+python -m src.evaluate_padim --data-root "<путь к MVTec AD>" --results-dir results/integration/padim --device cpu
+python -m src.train_patchcore --data-root "<путь к MVTec AD>" --device cpu
+python -m src.evaluate_patchcore --config configs/integration_patchcore.yaml --data-root "<путь к MVTec AD>" --device cpu
 ```
 
-Статистики PaDiM сохраняются в `artifacts/padim/`, визуализации — в
-`results/figures/padim/`, а метрики добавляются в `results/metrics.csv`.
+При первом обучении скачиваются ImageNet-веса ResNet-18. Модели/статистики находятся в `artifacts/padim/` и `artifacts/patchcore/`, исключённых из Git. Внешняя ссылка на веса пока не опубликована: для воспроизведения используются команды обучения. Загружайте только доверенные `.pt`-артефакты.
 
-Результаты первого реального пилота на `bottle`, `cable` и `carpet` приведены
-в [reports/padim_pilot.md](reports/padim_pilot.md); компактные примеры карт
-аномалий находятся в `results/examples/`.
+Размер входа 256 × 256, seed 42. Модели запускаются по трём пилотным категориям: `bottle`, `cable`, `carpet`. Полный анализ данных покрывает все 15 категорий, но качество моделей на остальных 12 не измерено. Для нового прогона на всех категориях измените список `dataset.categories`.
 
-## Метрики
+## Результаты
 
-- Image-level AUROC — качество определения дефектного изображения.
-- Pixel-level AUROC — качество пиксельной карты аномалий.
-- AUPRO/PRO — качество локализации дефектов.
-- Время инференса — практическая скорость метода.
+Среднее по трём категориям после повторной оценки общей функцией:
+
+| Модель | Image AUROC | Pixel AUROC | AUPRO |
+| --- | ---: | ---: | ---: |
+| PaDiM | 0.9512 | 0.9806 | 0.9324 |
+| PatchCore | 0.9640 | 0.9580 | 0.8817 |
+
+AUPRO: 300 порогов, равный вес 8-связных областей, FPR ≤ 0.30 с линейной интерполяцией границы. Это приближённая метрика в разрешении 256 × 256. Новые результаты — в `results/integration/`; исходные пилотные таблицы `results/metrics.csv` и `results/patchcore_metrics.csv` сохранены без изменений. Небольшие различия старого и нового AUPRO объясняются изменением оценщика.
+
+Порог для бинарного предсказания калибруется только по нормальному train. Он требует дополнительной проверки на отложенной норме: у PatchCore на carpet наблюдаются 20 ложных срабатываний из 28 исправных тестовых изображений. Тепловые карты имеют индивидуальную цветовую нормализацию. Скорости из разных запусков нельзя строго сравнивать из-за batch size и условий замера.
 
 ## Структура
 
-```text
-configs/                 конфигурации экспериментов
-notebooks/               EDA и исследовательские ноутбуки
-scripts/                 вспомогательные сценарии
-src/                     загрузка данных, обучение, инференс, оценка
-results/                 таблицы метрик и визуальные результаты
-reports/                 исходники и итоговый отчёт
-```
+`src/` — модели, загрузчики, CLI и общие метрики; `scripts/` — EDA, сверка результатов и сборка отчёта; `configs/` — параметры; `tests/` — тесты; `results/` — таблицы и компактные примеры; `reports/` — отчёты.
 
-## План экспериментов
-
-1. Проверить структуру датасета, размеры изображений, баланс тестовых типов дефекта и связь изображений с масками.
-2. Выполнить PatchCore на трёх пилотных категориях.
-3. Запустить PaDiM в идентичных условиях.
-4. Сравнить метрики по категориям, проанализировать ложные срабатывания и пропуски.
-5. Расширить лучший вариант на полный набор категорий при наличии вычислительных ресурсов.
-
-## Воспроизводимость
-
-Каждый эксперимент должен иметь конфигурационный файл, фиксированный seed, сохранённые метрики в `results/metrics.csv` и примеры предсказаний. Веса моделей при необходимости размещаются во внешнем хранилище, а ссылка добавляется в этот файл.
-
-## Лицензия данных
-
-MVTec AD распространяется по CC BY-NC-SA 4.0 и не предназначен для коммерческого использования. Учитывайте условия лицензии при работе с данными.
+Для сборки DOCX требуется `python-docx`: `python scripts/build_report.py`. Проверки проекта не требуют Word, LibreOffice или библиотек сборки документов. Источники методов приведены в общем отчёте.

@@ -1,7 +1,7 @@
 # Compatible minimums; exact resolved versions are written to artifacts at training time.
 torch>=2.1
 torchvision>=0.16
-numpy>=1.24
+numpy>=2.0
 Pillow>=9.5
 PyYAML>=6.0
 scikit-learn>=1.3

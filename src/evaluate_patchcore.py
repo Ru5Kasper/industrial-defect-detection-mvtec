@@ -84,7 +84,8 @@ def main():
                 records.append((len(labels) - 1, record))
         labels_np = np.asarray(labels)
         masks_np, maps_np = np.asarray(masks), np.asarray(maps)
-        metric = evaluate(labels_np, np.asarray(image_scores), masks_np, maps_np)
+        metric = evaluate(labels_np, np.asarray(image_scores), masks_np, maps_np,
+                          max_fpr=ec.get("aupro_max_fpr", 0.30), thresholds=ec.get("aupro_thresholds", 300))
         metric_rows.append({"category": category, "model": "patchcore",
             **metric, "inference_ms": 1000.0 * inference_seconds / max(1, inference_count),
             "config": str(args.config)})

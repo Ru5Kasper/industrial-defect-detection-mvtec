@@ -1,0 +1,56 @@
+{
+  "experiment_name": "patchcore_pilot",
+  "device": "cpu",
+  "seed": 42,
+  "python": "3.13.7",
+  "torch": "2.14.0+cpu",
+  "torchvision": "0.29.0+cpu",
+  "packages": {
+    "torch": "2.14.0",
+    "torchvision": "0.29.0",
+    "numpy": "2.5.3",
+    "Pillow": "12.3.0",
+    "PyYAML": "6.0.3",
+    "scikit-learn": "1.9.1",
+    "opencv-python-headless": "not-installed",
+    "matplotlib": "3.11.2"
+  },
+  "categories": {
+    "bottle": {
+      "train_good_images": 209,
+      "memory_bank_vectors": 214,
+      "model_path": "artifacts\\patchcore\\bottle.pt"
+    },
+    "cable": {
+      "train_good_images": 224,
+      "memory_bank_vectors": 229,
+      "model_path": "artifacts\\patchcore\\cable.pt"
+    },
+    "carpet": {
+      "train_good_images": 280,
+      "memory_bank_vectors": 287,
+      "model_path": "artifacts\\patchcore\\carpet.pt"
+    }
+  },
+  "validation": {
+    "eda_totals": {
+      "train_good": 3629,
+      "test_good": 467,
+      "test_defect": 1258,
+      "test_total": 1725,
+      "mask_count": 1258
+    },
+    "test_counts": {
+      "bottle": 83,
+      "cable": 150,
+      "carpet": 117
+    },
+    "shared_aupro": {
+      "steps": 300,
+      "max_fpr": 0.3,
+      "endpoint": "linear interpolation"
+    },
+    "python": "3.13.7",
+    "normal_training_only": true
+  }
+}

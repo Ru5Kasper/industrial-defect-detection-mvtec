@@ -12,13 +12,14 @@
 
 - [Общий отчёт](reports/final_report.md) и [Word-версия](reports/final_report.docx).
 - [Проверки объединённого проекта](reports/integration_verification.md).
+- [Установка и полный запуск в чистом окружении](reports/clean_install_verification.md).
 - [Сводные результаты общего оценщика](results/integration/comparison.csv).
 - Исторические пилоты: [PaDiM](reports/padim_pilot.md), [PatchCore](reports/patchcore_pilot.md).
 - [Описание датасета](reports/dataset_analysis.md), [инструкция EDA](docs/daudov_run.md).
 
 ## Установка
 
-Проверено на Windows x64, Python 3.13.7, CPU. Для зафиксированного окружения:
+Для проверенного варианта установите 64-битный Python 3.13 и Git. Проверено на Windows x64, Python 3.13.7, CPU. Выполняйте команды из корня репозитория; окружение создаётся отдельно для этого проекта:
 
 ```powershell
 git clone https://github.com/Ru5Kasper/industrial-defect-detection-mvtec.git
@@ -39,6 +40,13 @@ python -m pip check
 Локальный путь передаётся через `--data-root`. Датасет распространяется по CC BY-NC-SA 4.0 и не загружается в Git. Обучающие CLI не используют test и ground_truth при построении модели.
 
 ## Проверка и запуск
+
+В проверенном CPU-прогоне число вычислительных потоков ограничено двумя. Для такого же запуска в PowerShell перед командами обучения и оценки выполните:
+
+```powershell
+$env:OMP_NUM_THREADS = "2"
+$env:MKL_NUM_THREADS = "2"
+```
 
 ```powershell
 python -m unittest discover -s tests -v
@@ -71,4 +79,11 @@ AUPRO: 300 порогов, равный вес 8-связных областей
 
 `src/` — модели, загрузчики, CLI и общие метрики; `scripts/` — EDA, сверка результатов и сборка отчёта; `configs/` — параметры; `tests/` — тесты; `results/` — таблицы и компактные примеры; `reports/` — отчёты.
 
-Для сборки DOCX требуется `python-docx`: `python scripts/build_report.py`. Проверки проекта не требуют Word, LibreOffice или библиотек сборки документов. Источники методов приведены в общем отчёте.
+Для сборки DOCX установите дополнительные зависимости в активированное окружение:
+
+```powershell
+python -m pip install -r requirements-report.txt
+python scripts/build_report.py
+```
+
+Готовый файл появится в `outputs/Итоговый_отчёт_MVTec_AD.docx`. Сборка DOCX и тесты проекта не требуют Word или LibreOffice. Источники методов приведены в общем отчёте.

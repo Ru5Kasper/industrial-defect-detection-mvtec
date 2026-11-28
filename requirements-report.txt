@@ -1,0 +1,2 @@
+# Optional DOCX builder; install after requirements-verified.txt.
+python-docx==1.2.0

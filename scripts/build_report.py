@@ -1,6 +1,6 @@
 """Build the academic report DOCX from the versioned Markdown source.
 
-Run with the bundled document runtime (python-docx), not the ML environment.
+Install optional dependencies with: python -m pip install -r requirements-report.txt.
 """
 import re
 import sys
